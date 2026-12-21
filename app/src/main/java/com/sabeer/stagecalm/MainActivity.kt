@@ -573,7 +573,7 @@ private fun BreathCircle(state: ScreenState) {
     val ready = state == ScreenState.ReadyToPresent
     Box(
         modifier = Modifier
-            .size(148.dp)
+            .size(118.dp)
             .scale(scale)
             .clip(CircleShape)
             .background(
@@ -597,7 +597,7 @@ private fun BreathCircle(state: ScreenState) {
             if (ready) {
                 Box(
                     modifier = Modifier
-                        .size(34.dp)
+                        .size(28.dp)
                         .clip(CircleShape)
                         .background(Color.White),
                     contentAlignment = Alignment.Center,
@@ -605,7 +605,7 @@ private fun BreathCircle(state: ScreenState) {
                     Text(
                         text = "✓",
                         color = StageOrange,
-                        fontSize = 19.sp,
+                        fontSize = 16.sp,
                         fontWeight = FontWeight.ExtraBold,
                     )
                 }
@@ -618,7 +618,7 @@ private fun BreathCircle(state: ScreenState) {
                     else -> "Ready"
                 },
                 color = Color.White,
-                fontSize = 18.sp,
+                fontSize = 16.sp,
                 fontWeight = FontWeight.SemiBold,
                 textAlign = TextAlign.Center,
             )
