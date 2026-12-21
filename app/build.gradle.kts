@@ -23,11 +23,8 @@ val presageApiKey: String =
 android {
     namespace = "com.sabeer.stagecalm"
     // Presage docs require compileSdk 36.1 or later for SmartSpectra 3.5.0.
-    compileSdk {
-        version = release(36) {
-            minorApiLevel = 1
-        }
-    }
+    compileSdk = 36
+    compileSdkMinor = 1
 
     defaultConfig {
         applicationId = "com.sabeer.stagecalm"
