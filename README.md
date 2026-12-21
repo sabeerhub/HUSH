@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/logo.png" width="160" alt="HUSH logo"></p>
+
 # HUSH
 
 **Before you present, calm your heartbeat.**
