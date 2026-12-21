@@ -37,17 +37,19 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
       - name: Install Android platform
         run: |
-          yes | sdkmanager --licenses > /dev/null || true
+          # GitHub runner already ships the Android SDK. The old
+          # setup-android action fails asking sdkmanager for the removed
+          # "tools" package, so use the runner SDK directly.
+          SDKMANAGER="$(command -v sdkmanager || echo "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager")"
+          echo "Using $SDKMANAGER"
+          yes | "$SDKMANAGER" --licenses > /dev/null || true
           # Presage requires compileSdk 36.1 or later. Prefer the 36.1
           # platform package, fall back to 36 so the failure, if any, is a
           # clear compileSdk error instead of a missing package error.
-          sdkmanager "platforms;android-36.1" "build-tools;36.0.0" \
-            || sdkmanager "platforms;android-36" "build-tools;36.0.0"
+          "$SDKMANAGER" "platforms;android-36.1" "build-tools;36.0.0" \
+            || "$SDKMANAGER" "platforms;android-36" "build-tools;36.0.0"
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
