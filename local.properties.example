@@ -1,0 +1,3 @@
+# Copy this file to local.properties and paste your own Presage API key.
+# local.properties is gitignored. Never commit a real key.
+PRESAGE_API_KEY=
