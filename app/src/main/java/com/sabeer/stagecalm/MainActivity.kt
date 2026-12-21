@@ -195,12 +195,12 @@ class MainActivity : ComponentActivity() {
             if (metrics.hasBreathing()) {
                 newBreathing = metrics.breathing.rateList
                     .lastOrNull { it.timestamp > 0 }
-                    ?.value
+                    ?.value?.toDouble()
             }
             if (metrics.hasCardio()) {
                 newHeartbeat = metrics.cardio.pulseRateList
                     .lastOrNull { it.timestamp > 0 }
-                    ?.value
+                    ?.value?.toDouble()
             }
 
             if (newBreathing != null) lastBreathing = newBreathing
