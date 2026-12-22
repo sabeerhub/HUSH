@@ -641,11 +641,6 @@ private fun BreathCircle(state: ScreenState) {
                 fontSize = 12.sp,
             )
         }
-        Text(
-            text = "in one minute",
-            color = Muted,
-            fontSize = 10.sp,
-        )
     }
 }
 
@@ -774,5 +769,10 @@ private fun Metric(label: String, unit: String, value: Int?, modifier: Modifier 
                 modifier = Modifier.padding(bottom = 3.dp),
             )
         }
+        Text(
+            text = "in one minute",
+            color = Muted,
+            fontSize = 10.sp,
+        )
     }
 }
