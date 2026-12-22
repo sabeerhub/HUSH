@@ -96,6 +96,7 @@ class MainActivity : ComponentActivity() {
     private var lastBreathing: Double? = null
     private var lastHeartbeat: Double? = null
     private var sessionStartedAtMillis: Long = 0L
+    private var networkRetries: Int = 0
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -180,10 +181,16 @@ class MainActivity : ComponentActivity() {
 
         sdk.error.observe(this) { error ->
             if (error != null && uiState.running) {
-                uiState = uiState.copy(
-                    screen = ScreenState.SdkError,
-                    errorMessage = plainError(error.message),
-                )
+                if (isNetworkError(error.message) && networkRetries < MAX_NETWORK_RETRIES) {
+                    retryAfterNetworkDrop()
+                } else {
+                    uiState = uiState.copy(
+                        screen = ScreenState.SdkError,
+                        errorMessage = plainError(error.message),
+                        running = false,
+                        starting = false,
+                    )
+                }
             }
         }
 
@@ -265,20 +272,11 @@ class MainActivity : ComponentActivity() {
         engine.reset()
         lastBreathing = null
         lastHeartbeat = null
+        networkRetries = 0
         sessionStartedAtMillis = System.currentTimeMillis()
         uiState = UiState(screen = ScreenState.Checking, running = true, starting = true)
 
-        lifecycleScope.launch {
-            runCatching { sdk.start() }
-                .onFailure { error ->
-                    uiState = uiState.copy(
-                        screen = ScreenState.SdkError,
-                        errorMessage = plainError(error.message),
-                        running = false,
-                        starting = false,
-                    )
-                }
-        }
+        launchSdk()
 
         // Waiting-signal fallback: if no sample arrives, say what to fix
         // instead of leaving the user staring at dashes.
@@ -291,6 +289,43 @@ class MainActivity : ComponentActivity() {
             ) {
                 uiState = uiState.copy(screen = ScreenState.WaitingSignal)
             }
+        }
+    }
+
+
+    private fun launchSdk() {
+        lifecycleScope.launch {
+            runCatching { sdk.start() }
+                .onFailure { error ->
+                    if (!uiState.running) return@onFailure
+                    if (isNetworkError(error.message) && networkRetries < MAX_NETWORK_RETRIES) {
+                        retryAfterNetworkDrop()
+                    } else {
+                        uiState = uiState.copy(
+                            screen = ScreenState.SdkError,
+                            errorMessage = plainError(error.message),
+                            running = false,
+                            starting = false,
+                        )
+                    }
+                }
+        }
+    }
+
+    // Weak networks drop the Presage key check mid session. Try again by
+    // itself a few times, keeping the numbers already on screen, instead
+    // of stopping the whole check.
+    private fun retryAfterNetworkDrop() {
+        networkRetries += 1
+        uiState = uiState.copy(
+            screen = ScreenState.Checking,
+            running = true,
+            starting = true,
+            validationHint = "Internet weak, trying again",
+        )
+        lifecycleScope.launch {
+            delay(NETWORK_RETRY_DELAY_MILLIS)
+            if (uiState.running) launchSdk()
         }
     }
 
@@ -308,6 +343,8 @@ class MainActivity : ComponentActivity() {
 
     companion object {
         private const val WAITING_SIGNAL_TIMEOUT_MILLIS = 60_000L
+        private const val MAX_NETWORK_RETRIES = 3
+        private const val NETWORK_RETRY_DELAY_MILLIS = 4_000L
     }
 }
 
@@ -777,10 +814,15 @@ private fun Metric(label: String, unit: String, value: Int?, modifier: Modifier 
     }
 }
 
+private fun isNetworkError(message: String?): Boolean {
+    val text = message.orEmpty().lowercase()
+    return "network" in text || "internet" in text || "connection" in text
+}
+
 private fun plainError(message: String?): String {
     val text = message.orEmpty().lowercase()
     return when {
-        "network" in text || "internet" in text || "connection" in text ->
+        isNetworkError(message) ->
             "Internet is weak. Keep data on, then tap Start again."
         "auth" in text || "401" in text || "403" in text || "subscription" in text ->
             "Key check failed. Keep internet on, then tap Start again."
