@@ -641,6 +641,11 @@ private fun BreathCircle(state: ScreenState) {
                 fontSize = 12.sp,
             )
         }
+        Text(
+            text = "in one minute",
+            color = Muted,
+            fontSize = 10.sp,
+        )
     }
 }
 
@@ -683,6 +688,7 @@ private fun BottomBar(
     ) {
         Metric(
             label = "Breathing",
+            unit = "breaths",
             value = breathing,
             modifier = Modifier.weight(1f),
         )
@@ -735,6 +741,7 @@ private fun BottomBar(
         }
         Metric(
             label = "Heartbeat",
+            unit = "beats",
             value = heartbeat,
             modifier = Modifier.weight(1f),
         )
@@ -742,7 +749,7 @@ private fun BottomBar(
 }
 
 @Composable
-private fun Metric(label: String, value: Int?, modifier: Modifier = Modifier) {
+private fun Metric(label: String, unit: String, value: Int?, modifier: Modifier = Modifier) {
     Column(
         modifier = modifier,
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -761,7 +768,7 @@ private fun Metric(label: String, value: Int?, modifier: Modifier = Modifier) {
                 fontWeight = FontWeight.Light,
             )
             Text(
-                text = " per minute",
+                text = " $unit",
                 color = Muted,
                 fontSize = 12.sp,
                 modifier = Modifier.padding(bottom = 3.dp),
