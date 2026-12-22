@@ -761,7 +761,7 @@ private fun Metric(label: String, value: Int?, modifier: Modifier = Modifier) {
                 fontWeight = FontWeight.Light,
             )
             Text(
-                text = " /min",
+                text = " per minute",
                 color = Muted,
                 fontSize = 12.sp,
                 modifier = Modifier.padding(bottom = 3.dp),
