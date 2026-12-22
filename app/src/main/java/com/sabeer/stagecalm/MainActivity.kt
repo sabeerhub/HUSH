@@ -182,7 +182,7 @@ class MainActivity : ComponentActivity() {
             if (error != null && uiState.running) {
                 uiState = uiState.copy(
                     screen = ScreenState.SdkError,
-                    errorMessage = error.message,
+                    errorMessage = plainError(error.message),
                 )
             }
         }
@@ -273,7 +273,7 @@ class MainActivity : ComponentActivity() {
                 .onFailure { error ->
                     uiState = uiState.copy(
                         screen = ScreenState.SdkError,
-                        errorMessage = error.message,
+                        errorMessage = plainError(error.message),
                         running = false,
                         starting = false,
                     )
@@ -427,8 +427,8 @@ private fun StageCalmScreen(
                     contentAlignment = Alignment.Center,
                 ) {
                     StatusPill(
-                        status = state.validationHint ?: copy.status,
-                        next = if (state.validationHint != null) "Fix this" else copy.next,
+                        status = if (state.running) state.validationHint ?: copy.status else copy.status,
+                        next = if (state.running && state.validationHint != null) "Fix this" else copy.next,
                     )
                 }
             }
@@ -774,5 +774,16 @@ private fun Metric(label: String, unit: String, value: Int?, modifier: Modifier 
             color = Muted,
             fontSize = 10.sp,
         )
+    }
+}
+
+private fun plainError(message: String?): String {
+    val text = message.orEmpty().lowercase()
+    return when {
+        "network" in text || "internet" in text || "connection" in text ->
+            "Internet is weak. Keep data on, then tap Start again."
+        "auth" in text || "401" in text || "403" in text || "subscription" in text ->
+            "Key check failed. Keep internet on, then tap Start again."
+        else -> "Check light, framing and internet, then tap Start again."
     }
 }
