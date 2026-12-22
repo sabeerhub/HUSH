@@ -85,6 +85,7 @@ private data class UiState(
     val validationHint: String? = null,
     val errorMessage: String? = null,
     val running: Boolean = false,
+    val starting: Boolean = false,
 )
 
 class MainActivity : ComponentActivity() {
@@ -143,7 +144,10 @@ class MainActivity : ComponentActivity() {
         sdk.processingStatus.observe(this) { status ->
             val running = status == ProcessingStatus.RUNNING ||
                 status == ProcessingStatus.STARTING
-            uiState = uiState.copy(running = running)
+            uiState = uiState.copy(
+                running = running,
+                starting = status == ProcessingStatus.STARTING,
+            )
             if (status == ProcessingStatus.ERROR && uiState.screen != ScreenState.MissingKey) {
                 uiState = uiState.copy(screen = ScreenState.SdkError)
             }
@@ -233,6 +237,10 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun toggleSession() {
+        // Camera startup takes a few seconds on small phones. A second tap
+        // during startup stops processing before it completes, so ignore
+        // taps until the SDK is fully running.
+        if (uiState.starting) return
         if (uiState.running) {
             stopSession()
             return
@@ -258,7 +266,7 @@ class MainActivity : ComponentActivity() {
         lastBreathing = null
         lastHeartbeat = null
         sessionStartedAtMillis = System.currentTimeMillis()
-        uiState = UiState(screen = ScreenState.Checking, running = true)
+        uiState = UiState(screen = ScreenState.Checking, running = true, starting = true)
 
         lifecycleScope.launch {
             runCatching { sdk.start() }
@@ -267,6 +275,7 @@ class MainActivity : ComponentActivity() {
                         screen = ScreenState.SdkError,
                         errorMessage = error.message,
                         running = false,
+                        starting = false,
                     )
                 }
         }
